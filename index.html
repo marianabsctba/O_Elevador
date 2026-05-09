@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O ELEVADOR ... Premium Investigativo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+:root{
+--bg:#040608;
+--panel:#0b1210;
+--green:#89ffb5;
+--cyan:#76d8ff;
+--amber:#ffd166;
+--red:#ff647c;
+--text:#ecfff3;
+--muted:#83a492;
+--line:rgba(137,255,181,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+background:radial-gradient(circle at top left,rgba(0,255,136,.12),transparent 25%),linear-gradient(#040608,#000);
+font-family:'JetBrains Mono',monospace;
+color:var(--green);
+overflow:hidden;
+}
+body:before{
+content:"";
+position:fixed;
+inset:0;
+pointer-events:none;
+background:repeating-linear-gradient(transparent 0px,rgba(255,255,255,.03) 1px,transparent 3px);
+animation:scan 6s linear infinite;
+}
+@keyframes scan{
+0%{transform:translateY(-20px)}
+100%{transform:translateY(20px)}
+}
+.app{
+display:grid;
+grid-template-columns:340px 1fr;
+height:100vh;
+padding:16px;
+gap:16px;
+}
+.sidebar{
+background:rgba(8,14,11,.88);
+border:1px solid var(--line);
+border-radius:28px;
+padding:22px;
+backdrop-filter:blur(20px);
+overflow:auto;
+box-shadow:0 0 40px rgba(0,0,0,.35);
+}
+.logo{
+font-family:'Inter',sans-serif;
+font-size:34px;
+font-weight:800;
+color:var(--text);
+margin-bottom:6px;
+}
+.subtitle{
+font-size:11px;
+letter-spacing:2px;
+color:var(--cyan);
+margin-bottom:20px;
+}
+.status{
+background:rgba(255,255,255,.03);
+border:1px solid var(--line);
+padding:14px;
+border-radius:18px;
+margin-bottom:18px;
+}
+.status div{
+display:flex;
+justify-content:space-between;
+margin:8px 0;
+font-size:12px;
+}
+.pill{
+padding:4px 8px;
+border-radius:999px;
+font-size:10px;
+background:rgba(255,100,124,.12);
+color:#ff98aa;
+}
+.pill.ok{
+background:rgba(0,255,136,.1);
+color:var(--green);
+}
+.menu button{
+width:100%;
+padding:15px;
+margin-bottom:10px;
+background:linear-gradient(145deg,#101815,#060908);
+border:1px solid rgba(137,255,181,.14);
+color:var(--green);
+border-radius:16px;
+font-family:inherit;
+text-align:left;
+cursor:pointer;
+transition:.2s;
+}
+.menu button:hover{
+transform:translateX(4px);
+box-shadow:0 0 20px rgba(0,255,136,.08);
+}
+.locked{
+opacity:.35;
+pointer-events:none;
+filter:grayscale(1);
+}
+.progressWrap{
+margin:18px 0;
+}
+.progressBar{
+height:10px;
+border-radius:999px;
+background:rgba(255,255,255,.05);
+overflow:hidden;
+border:1px solid rgba(137,255,181,.08);
+}
+.progressFill{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,var(--green),var(--cyan));
+transition:.4s;
+}
+.main{
+overflow:auto;padding-right:4px}
+.hero{
+background:linear-gradient(135deg,rgba(9,15,12,.92),rgba(0,0,0,.82));
+border:1px solid var(--line);
+border-radius:30px;
+padding:28px;
+margin-bottom:16px;
+position:relative;
+overflow:hidden;
+}
+.hero:after{
+content:"13";
+position:absolute;
+right:20px;
+top:-24px;
+font-size:150px;
+font-family:'Inter',sans-serif;
+font-weight:800;
+color:rgba(255,255,255,.03);
+}
+.hero h1{
+font-family:'Inter',sans-serif;
+font-size:38px;
+color:var(--text);
+margin-bottom:12px;
+}
+.hero p{
+max-width:900px;
+line-height:1.8;
+color:#c9f7d8;
+}
+.window{
+background:rgba(8,14,11,.78);
+border:1px solid var(--line);
+border-radius:26px;
+padding:22px;
+margin-bottom:16px;
+backdrop-filter:blur(20px);
+}
+.window h2{
+font-family:'Inter',sans-serif;
+font-size:24px;
+margin-bottom:14px;
+color:var(--text);
+}
+.terminal{
+background:#010202;
+border:1px solid rgba(137,255,181,.1);
+border-radius:18px;
+padding:18px;
+min-height:320px;
+line-height:1.7;
+overflow:auto;
+font-size:14px;
+box-shadow:inset 0 0 30px rgba(0,255,136,.05);
+}
+.terminal:before{
+content:"● ● ●";
+color:#ff647c;
+letter-spacing:6px;
+display:block;
+margin-bottom:12px;
+}
+.cmd{color:var(--cyan)}
+.warn{color:var(--amber)}
+.err{color:var(--red)}
+.inputArea{
+display:flex;
+gap:10px;
+margin-top:16px;
+}
+input{
+flex:1;
+padding:15px;
+background:#08100d;
+border:1px solid rgba(137,255,181,.14);
+color:var(--green);
+border-radius:14px;
+font-family:inherit;
+}
+button.action{
+padding:15px 18px;
+border:none;
+border-radius:14px;
+background:linear-gradient(135deg,rgba(0,255,136,.2),rgba(118,216,255,.12));
+color:var(--text);
+font-family:inherit;
+cursor:pointer;
+font-weight:700;
+}
+.success,.error{
+margin-top:14px;
+padding:14px;
+border-radius:16px;
+}
+.success{
+background:rgba(0,255,136,.08);
+border:1px solid rgba(0,255,136,.18);
+color:#baffd0;
+}
+.error{
+background:rgba(255,100,124,.08);
+border:1px solid rgba(255,100,124,.18);
+color:#ffb3c0;
+}
+.cert{
+position:relative;
+padding:42px;
+border-radius:30px;
+border:1px solid rgba(255,209,102,.3);
+background:linear-gradient(135deg,#0d120d,#000);
+overflow:hidden;
+box-shadow:0 0 80px rgba(255,209,102,.08);
+}
+.cert:before{
+content:"";
+position:absolute;
+inset:16px;
+border:1px solid rgba(255,244,191,.18);
+border-radius:20px;
+pointer-events:none;
+}
+.cert h2{
+font-family:'Inter',sans-serif;
+font-size:34px;
+text-transform:uppercase;
+color:#fff0b1;
+margin-bottom:20px;
+}
+.certName{
+font-family:'Inter',sans-serif;
+font-size:34px;
+font-weight:800;
+margin:18px 0;
+color:#fff;
+}
+.hash{
+margin-top:20px;
+font-size:12px;
+color:#ffe7a0;
+}
+.seal{
+width:96px;
+height:96px;
+border-radius:50%;
+display:grid;
+place-items:center;
+background:radial-gradient(circle,#fff4c8,#d3a728 45%,#463104);
+color:#1c1402;
+font-weight:900;
+margin-top:24px;
+box-shadow:0 0 30px rgba(255,209,102,.22);
+}
+@media(max-width:980px){
+body{overflow:auto}
+.app{grid-template-columns:1fr;height:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="sidebar">
+<div class="logo">O ELEVADOR</div>
+<div class="subtitle">REVERSE ENGINEERING LAB</div>
+
+<div class="status">
+<div>Elevador <span class="pill">BLOQUEADO</span></div>
+<div>MQTT <span class="pill ok">ONLINE</span></div>
+<div>RFID <span class="pill">INSTÁVEL</span></div>
+<div>API <span class="pill">RESTRITA</span></div>
+</div>
+
+<div class="progressWrap">
+<div style="font-size:11px;margin-bottom:8px">PROGRESSO OPERACIONAL</div>
+<div class="progressBar"><div class="progressFill" id="progress"></div></div>
+</div>
+
+<div class="menu">
+<button onclick="show('intro')">▶ Console Inicial</button>
+<button onclick="show('hex')">▶ Artefatos</button>
+<button id="apiBtn" class="locked" onclick="show('api')">▶ API Predial</button>
+<button id="mqttBtn" class="locked" onclick="show('mqtt')">▶ MQTT Broker</button>
+<button id="finalBtn" class="locked" onclick="show('final')">▶ Escape Final</button>
+</div>
+
+<div style="margin-top:24px;font-size:12px;color:#9bc7ab;line-height:1.7">
+Mariana BS ... Be Safe<br>
+"SYSTEM SAFE" normalmente significa exatamente o contrário.
+</div>
+</div>
+
+<div class="main" id="content"></div>
+</div>
+
+<script>
+const SALT='AURORA::MARIANA::BSAFE::2026';
+
+const ANSWERS={
+hex:'floor_13',
+api:'elevator_ctrl_v1.8.bin',
+mqtt:'safe-007'
+};
+
+const solved={hex:false,api:false,mqtt:false};
+
+function updateProgress(){
+const pct=(Object.values(solved).filter(Boolean).length/3)*100;
+document.getElementById('progress').style.width=pct+'%';
+}
+
+function unlock(id){
+document.getElementById(id).classList.remove('locked');
+updateProgress();
+}
+
+function hash(str){
+let h=2166136261;
+for(let i=0;i<str.length;i++){
+h^=str.charCodeAt(i);
+h+=(h<<1)+(h<<4)+(h<<7)+(h<<8)+(h<<24);
+}
+return ('00000000'+(h>>>0).toString(16)).slice(-8).toUpperCase();
+}
+
+function hero(title,text){
+return `
+<div class="hero">
+<h1>${title}</h1>
+<p>${text}</p>
+</div>`;
+}
+
+function show(tab){
+const c=document.getElementById('content');
+
+if(tab==='intro'){
+c.innerHTML=`
+${hero('Você está preso no 13º andar.','A câmera acompanha cada movimento. O elevador não aceita comandos. O notebook de manutenção ainda está ligado. Infelizmente, quem administrava o prédio organizava arquivos igual gente que salva “final_v2_REAL_agora_vai.ps1”.')}
+
+<div class="window">
+<h2>Console operacional</h2>
+<div class="terminal">
+<span class="cmd">> ls</span><br><br>
+notes.txt<br>
+rfid_panel_dump.hex<br>
+old_backup.zip<br>
+printer_toner_ticket.docx<br>
+DEFINITIVO_agora_vai.sql<br>
+final_v2_REAL.ps1<br>
+cam13_backup.log<br><br>
+<span class="warn">Nem todo arquivo é útil. Alguns existem apenas para destruir sua sanidade operacional.</span>
+</div>
+</div>`;
+}
+
+if(tab==='hex'){
+c.innerHTML=`
+${hero('Análise de artefatos','O dump hexadecimal contém múltiplos valores. Apenas um deles funciona como credencial operacional válida.')}
+<div class="window">
+<h2>rfid_panel_dump.hex</h2>
+<div class="terminal">
+41 55 52 4f 52 41 5f 54 4f 4b 45 4e 3d 66 6c 6f 6f 72 5f 31 33<br><br>
+44 45 42 55 47 3d 74 72 75 65<br><br>
+42 41 43 4b 55 50 5f 41 50 49 3d 64 69 73 61 62 6c 65 64<br><br>
+<span class="warn">Dica: você não precisa submeter o dump inteiro. Apenas a credencial operacional.</span>
+</div>
+
+<div class="inputArea">
+<input id="hexInput" placeholder="Digite apenas a credencial operacional">
+<button class="action" onclick="solveHex()">VALIDAR</button>
+</div>
+
+<div id="hexResult"></div>
+</div>`;
+}
+
+if(tab==='api'){
+c.innerHTML=`
+${hero('API Predial','O token extraído do dump permite acessar endpoints internos do prédio.')}
+<div class="window">
+<h2>Discovery interno</h2>
+<div class="terminal">
+<span class="cmd">> curl -H "X-Access-Token: floor_13" http://127.0.0.1:8080/api/v1/status</span><br><br>
+{
+<br>&nbsp;&nbsp;"auth":"ok",
+<br>&nbsp;&nbsp;"elevator":"locked",
+<br>&nbsp;&nbsp;"debug":"enabled",
+<br>&nbsp;&nbsp;"firmware":"elevator_ctrl_v1.8.bin"
+<br>}
+<br><br>
+<span class="warn">Debug habilitado em produção. Em algum lugar um auditor perdeu a esperança.</span>
+</div>
+
+<div class="inputArea">
+<input id="apiInput" placeholder="Digite o firmware identificado">
+<button class="action" onclick="solveApi()">ENVIAR</button>
+</div>
+
+<div id="apiResult"></div>
+</div>`;
+}
+
+if(tab==='mqtt'){
+c.innerHTML=`
+${hero('Broker MQTT','Agora o ambiente começa a mentir. Existem múltiplos OCRs e múltiplos elevadores.')}
+<div class="window">
+<h2>Telemetria</h2>
+<div class="terminal">
+<span class="cmd">> mosquitto_sub -t aurora/#</span><br><br>
+{"topic":"aurora/elevator/status","floor":13,"mode":"maintenance","safe":false}<br>
+{"topic":"aurora/hvac/status","temp":18,"mode":"auto"}<br>
+{"topic":"aurora/camera/07/status","ocr":"53 41 46 45 2d 30 30 31"}<br>
+{"topic":"aurora/camera/11/status","ocr":"53 41 46 45 2d 30 30 39"}<br>
+{"topic":"aurora/camera/maintenance/status","ocr":"44 45 50 52 45 43 41 54 45 44"}<br>
+{"topic":"aurora/camera/13/status","motion":true,"offline_cache":"Y2FtXzEzX2JhY2t1cC5sb2c="}<br><br>
+<span class="warn">Nem todo OCR pertence ao elevador correto. Nem todo log está atualizado.</span>
+</div>
+
+<div class="inputArea">
+<input id="mqttInput" placeholder="Digite o safety code correto">
+<button class="action" onclick="solveMQTT()">DESBLOQUEAR</button>
+</div>
+
+<div id="mqttResult"></div>
+</div>`;
+}
+
+if(tab==='final'){
+c.innerHTML=`
+${hero('ESCAPE_GRANTED','Você saiu do prédio. O prédio continua em produção. Essa parte é a mais assustadora.')}
+
+<div class="window">
+<h2>Emissão do certificado</h2>
+<p style="line-height:1.8;margin-bottom:14px">O certificado operacional exige nome obrigatório e gera hash único de validação.</p>
+<div class="inputArea">
+<input id="studentName" placeholder="Nome completo obrigatório">
+<button class="action" onclick="renderCert()">GERAR</button>
+<button class="action" onclick="downloadCert()">BAIXAR PNG</button>
+</div>
+<div id="warn"></div>
+</div>
+
+<div class="cert" id="cert">
+<h2>CERTIFICADO DE ENGENHARIA REVERSA APLICADA</h2>
+<p>Certificamos que</p>
+<div class="certName" id="certName">Operador(a) Técnico(a)</div>
+<p style="line-height:2;color:#f6ffdc">
+concluiu o desafio técnico <b>O ELEVADOR</b>, demonstrando competências práticas em análise de firmware, APIs locais, MQTT, RFID, investigação técnica e automação predial.
+</p>
+
+<div class="hash">
+Carga horária: 2h<br>
+Conclusão: <span id="certDate">--/--/----</span><br>
+Hash de validação: <span id="certHash">OE-XXXXXXXX</span>
+</div>
+
+<div class="seal">BS</div>
+
+<div style="margin-top:26px;color:#fff0b1;font-family:'Inter',sans-serif;font-weight:800;font-size:26px">
+Mariana BS
+</div>
+<div style="color:#d7e7d0">Cybersecurity Engineer</div>
+</div>`;
+}
+}
+
+function solveHex(){
+const raw=(document.getElementById('hexInput').value||'').trim();
+const v=raw.toLowerCase().replace(/\s+/g,'');
+const r=document.getElementById('hexResult');
+
+const accepted=[
+  'floor_13',
+  'aurora_token=floor_13',
+  'aurora_token:floor_13',
+  'token=floor_13'
+];
+
+if(accepted.includes(v)){
+solved.hex=true;
+r.innerHTML='<div class="success">Credencial operacional válida. API predial liberada.</div>';
+unlock('apiBtn');
+setTimeout(()=>show('api'),700);
+}else if(v.includes('debug=true')){
+r.innerHTML='<div class="error">Isso é apenas ruído operacional. DEBUG=true indica configuração ruim, não credencial.</div>';
+}else if(v.includes('backup_api=disabled')){
+r.innerHTML='<div class="error">BACKUP_API=disabled é ruído de configuração. Não serve para autenticar na API.</div>';
+}else{
+r.innerHTML='<div class="error">Credencial inválida. Decodifique o primeiro bloco e use o valor do token operacional.</div>';
+}
+}
+
+function solveApi(){
+const v=(document.getElementById('apiInput').value||'').trim().toLowerCase();
+const r=document.getElementById('apiResult');
+
+if(v===ANSWERS.api){
+solved.api=true;
+r.innerHTML='<div class="success">Firmware identificado. Broker MQTT liberado.</div>';
+unlock('mqttBtn');
+setTimeout(()=>show('mqtt'),700);
+}else{
+r.innerHTML='<div class="error">Firmware incorreto.</div>';
+}
+}
+
+function solveMQTT(){
+const v=(document.getElementById('mqttInput').value||'').trim().toLowerCase();
+const r=document.getElementById('mqttResult');
+
+if(v==='safe-001'){
+r.innerHTML='<div class="error">Camera 07 usa cache antigo.</div>';
+return;
+}
+
+if(v==='safe-009'){
+r.innerHTML='<div class="error">Camera 11 pertence ao elevador de carga.</div>';
+return;
+}
+
+if(v==='deprecated'){
+r.innerHTML='<div class="error">Você tentou usar uma flag depreciada como código operacional.</div>';
+return;
+}
+
+if(v===ANSWERS.mqtt){
+solved.mqtt=true;
+r.innerHTML='<div class="success">Código operacional aceito. Elevador em modo de evacuação controlada.</div>';
+unlock('finalBtn');
+setTimeout(()=>show('final'),700);
+}else{
+r.innerHTML='<div class="error">Safety code inválido.</div>';
+}
+}
+
+function renderCert(){
+const name=(document.getElementById('studentName').value||'').trim();
+const warn=document.getElementById('warn');
+
+if(name.length<3){
+warn.innerHTML='<div class="error">Nome obrigatório para emissão do certificado.</div>';
+return false;
+}
+
+warn.innerHTML='';
+
+const date=new Date().toLocaleDateString('pt-BR');
+const validation='OE-'+hash(name+SALT);
+
+document.getElementById('certName').textContent=name;
+document.getElementById('certDate').textContent=date;
+document.getElementById('certHash').textContent=validation;
+
+return true;
+}
+
+function downloadCert(){
+const ok=renderCert();
+if(!ok)return;
+
+html2canvas(document.getElementById('cert'),{
+backgroundColor:null,
+scale:2
+}).then(canvas=>{
+const link=document.createElement('a');
+link.download='certificado_o_elevador.png';
+link.href=canvas.toDataURL('image/png');
+link.click();
+});
+}
+
+show('intro');
+updateProgress();
+</script>
+</body>
+</html>
